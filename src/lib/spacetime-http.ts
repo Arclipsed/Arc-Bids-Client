@@ -55,3 +55,68 @@ export async function proxyToSpacetimeApi(
     );
   }
 }
+
+export type AuthenticatedApiKey =
+  | { ok: true; identity: string }
+  | { ok: false; response: NextResponse };
+
+export async function authenticateSpacetimeApiKey(
+  req: NextRequest
+): Promise<AuthenticatedApiKey> {
+  const auth = req.headers.get("authorization");
+  if (!auth || !auth.toLowerCase().startsWith("bearer ")) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "Missing, invalid, or revoked API key." },
+        { status: 401 }
+      ),
+    };
+  }
+
+  const baseUrl = getSpacetimeHttpBaseUrl();
+  const targetUrl = `${baseUrl}/v1/database/${encodeURIComponent(SPACETIMEDB_DB)}/route/v1/account`;
+
+  try {
+    const upstream = await fetch(targetUrl, {
+      method: "GET",
+      headers: { authorization: auth },
+      cache: "no-store",
+    });
+
+    if (!upstream.ok) {
+      const text = await upstream.text();
+      const contentType =
+        upstream.headers.get("content-type") || "application/json; charset=utf-8";
+      return {
+        ok: false,
+        response: new NextResponse(text, {
+          status: upstream.status,
+          headers: { "content-type": contentType },
+        }),
+      };
+    }
+
+    const data = (await upstream.json()) as { identity?: unknown };
+    if (typeof data.identity !== "string" || !data.identity.trim()) {
+      return {
+        ok: false,
+        response: NextResponse.json(
+          { error: "Unable to resolve authenticated account." },
+          { status: 502 }
+        ),
+      };
+    }
+
+    return { ok: true, identity: data.identity.trim() };
+  } catch {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "Upstream SpacetimeDB API unavailable." },
+        { status: 502 }
+      ),
+    };
+  }
+}
+

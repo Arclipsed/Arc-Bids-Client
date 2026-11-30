@@ -22,6 +22,7 @@ export function buildOpenApiSpec(serverUrl = "https://arcbids.com") {
       { name: "BuyerLists", description: "Manage account buyer lists and members" },
       { name: "Auctions", description: "Manage auction rooms" },
       { name: "AuctionItems", description: "Manage lots inside an auction" },
+      { name: "Uploads", description: "Upload, list, and delete lot images (max 4 MB per image)" },
     ],
     paths: {
       "/api/v1/swagger": {
@@ -611,6 +612,131 @@ export function buildOpenApiSpec(serverUrl = "https://arcbids.com") {
           },
         },
       },
+      "/api/v1/uploads": {
+        get: {
+          tags: ["Uploads"],
+          summary: "List Uploaded Images",
+          description:
+            "Lists images uploaded via the API by the authenticated account, with cursor-based pagination.",
+          operationId: "listUploads",
+          parameters: [
+            {
+              name: "limit",
+              in: "query",
+              required: false,
+              description: "Maximum number of images to return (1–100, default 50).",
+              schema: { type: "integer", minimum: 1, maximum: 100, default: 50 },
+            },
+            {
+              name: "cursor",
+              in: "query",
+              required: false,
+              description: "Pagination cursor returned by a previous response.",
+              schema: { type: "string" },
+            },
+          ],
+          responses: {
+            "200": {
+              description: "List of uploaded images",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      uploads: {
+                        type: "array",
+                        items: { $ref: "#/components/schemas/UploadListItem" },
+                      },
+                      hasMore: { type: "boolean" },
+                      cursor: { type: "string", nullable: true },
+                    },
+                    required: ["uploads", "hasMore", "cursor"],
+                  },
+                },
+              },
+            },
+            "400": { $ref: "#/components/responses/BadRequest" },
+            "401": { $ref: "#/components/responses/Unauthorized" },
+          },
+        },
+        post: {
+          tags: ["Uploads"],
+          summary: "Upload Image",
+          description:
+            "Uploads a single lot image (JPEG, PNG, WebP, GIF, or AVIF, max 4 MB) and returns a public URL to pass into an auction item's `images` array.",
+          operationId: "uploadImage",
+          requestBody: {
+            required: true,
+            content: {
+              "multipart/form-data": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    file: {
+                      type: "string",
+                      format: "binary",
+                      description:
+                        "Image file (JPEG, PNG, WebP, GIF, or AVIF, maximum 4 MB).",
+                    },
+                  },
+                  required: ["file"],
+                },
+              },
+            },
+          },
+          responses: {
+            "201": {
+              description: "Image uploaded",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/UploadedImage" },
+                },
+              },
+            },
+            "400": { $ref: "#/components/responses/BadRequest" },
+            "401": { $ref: "#/components/responses/Unauthorized" },
+            "413": { $ref: "#/components/responses/PayloadTooLarge" },
+          },
+        },
+        delete: {
+          tags: ["Uploads"],
+          summary: "Delete Uploaded Images",
+          description:
+            "Deletes one or more images previously uploaded by the authenticated account (max 50 URLs per request). Accepts either a JSON body `{ \"urls\": [...] }` or a `?url=...` query parameter.",
+          operationId: "deleteUploads",
+          parameters: [
+            {
+              name: "url",
+              in: "query",
+              required: false,
+              description:
+                "Optional single image URL to delete (alternative to passing `{ urls: [...] }` in the JSON body).",
+              schema: { type: "string", format: "uri" },
+            },
+          ],
+          requestBody: {
+            required: false,
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/DeleteUploadsRequest" },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "Images deleted",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/DeleteUploadsResponse" },
+                },
+              },
+            },
+            "400": { $ref: "#/components/responses/BadRequest" },
+            "401": { $ref: "#/components/responses/Unauthorized" },
+            "403": { $ref: "#/components/responses/Forbidden" },
+          },
+        },
+      },
     },
     components: {
       securitySchemes: {
@@ -638,8 +764,24 @@ export function buildOpenApiSpec(serverUrl = "https://arcbids.com") {
             },
           },
         },
+        Forbidden: {
+          description: "Authenticated account does not own the requested resource",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/ErrorResponse" },
+            },
+          },
+        },
         NotFound: {
           description: "Resource not found",
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/ErrorResponse" },
+            },
+          },
+        },
+        PayloadTooLarge: {
+          description: "Uploaded image exceeds the 4 MB size limit",
           content: {
             "application/json": {
               schema: { $ref: "#/components/schemas/ErrorResponse" },
@@ -943,6 +1085,63 @@ export function buildOpenApiSpec(serverUrl = "https://arcbids.com") {
             antiSnipeSec: { type: "integer", minimum: 0 },
             minBidIncrement: { type: "integer", minimum: 1 },
           },
+        },
+        UploadedImage: {
+          type: "object",
+          properties: {
+            url: {
+              type: "string",
+              format: "uri",
+              example:
+                "https://example.public.blob.vercel-storage.com/lots/c200.../550e8400-e29b-41d4-a716-446655440000.jpg",
+            },
+            pathname: {
+              type: "string",
+              example: "lots/c200.../550e8400-e29b-41d4-a716-446655440000.jpg",
+            },
+            contentType: { type: "string", example: "image/jpeg" },
+            size: {
+              type: "integer",
+              minimum: 1,
+              maximum: 4194304,
+              description: "File size in bytes (max 4 MB).",
+              example: 245120,
+            },
+          },
+          required: ["url", "pathname", "contentType", "size"],
+        },
+        UploadListItem: {
+          type: "object",
+          properties: {
+            url: { type: "string", format: "uri" },
+            pathname: { type: "string" },
+            size: { type: "integer", minimum: 0 },
+            uploadedAt: { type: "string", format: "date-time" },
+          },
+          required: ["url", "pathname", "size", "uploadedAt"],
+        },
+        DeleteUploadsRequest: {
+          type: "object",
+          properties: {
+            urls: {
+              type: "array",
+              minItems: 1,
+              maxItems: 50,
+              items: { type: "string", format: "uri" },
+            },
+          },
+          required: ["urls"],
+        },
+        DeleteUploadsResponse: {
+          type: "object",
+          properties: {
+            deleted: { type: "integer", minimum: 1, example: 1 },
+            urls: {
+              type: "array",
+              items: { type: "string", format: "uri" },
+            },
+          },
+          required: ["deleted", "urls"],
         },
       },
     },
