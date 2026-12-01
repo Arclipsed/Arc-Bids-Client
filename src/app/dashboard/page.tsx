@@ -1032,6 +1032,17 @@ export default function DashboardPage() {
     }
   };
 
+  const handleStopAuction = (roomId: bigint) => {
+    setActionError(null);
+    const conn = connRef.current;
+    if (!conn) return;
+    try {
+      conn.reducers.stopAuction({ roomId });
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to stop auction.");
+    }
+  };
+
   const handleDeleteRoom = (roomId: bigint) => {
     setActionError(null);
     const conn = connRef.current;
@@ -1448,6 +1459,16 @@ export default function DashboardPage() {
                                 {d.StartAction}
                               </InteractivePill>
                             )
+                          )}
+                          {r.status === "Live" && (
+                            <InteractivePill
+                              tone="danger"
+                              active
+                              onClick={() => handleStopAuction(r.id)}
+                              className="h-8 px-3.5 text-[11px]"
+                            >
+                              {d.StopAction}
+                            </InteractivePill>
                           )}
                           {isEditable && (
                             <IconButton

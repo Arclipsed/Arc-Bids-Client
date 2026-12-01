@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export interface InteractivePillProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   active?: boolean;
-  tone?: "default" | "accent" | "subtle";
+  tone?: "default" | "accent" | "subtle" | "danger";
 }
 
 export const InteractivePill = React.forwardRef<
@@ -31,6 +31,10 @@ export const InteractivePill = React.forwardRef<
             : "border border-white/10 bg-white/[0.05] text-zinc-400 enabled:hover:border-white/25 enabled:hover:bg-white/[0.1] enabled:hover:text-zinc-200"),
         tone === "subtle" &&
           "border border-white/10 bg-white/[0.05] text-zinc-200 enabled:hover:border-[#3ff2e0]/35 enabled:hover:bg-white/[0.1] enabled:hover:text-white",
+        tone === "danger" &&
+          (active
+            ? "border border-rose-400/35 bg-rose-500/15 text-rose-300 enabled:hover:border-rose-400/60 enabled:hover:bg-rose-500/25"
+            : "border border-white/10 bg-white/[0.05] text-zinc-400 enabled:hover:border-rose-400/40 enabled:hover:bg-rose-500/15 enabled:hover:text-rose-300"),
         className
       )}
       {...props}

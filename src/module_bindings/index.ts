@@ -63,6 +63,7 @@ import SetAutoBidReducer from "./set_auto_bid_reducer";
 import SetBuyerListMemberBannedReducer from "./set_buyer_list_member_banned_reducer";
 import SetRoomStatusReducer from "./set_room_status_reducer";
 import StartAuctionReducer from "./start_auction_reducer";
+import StopAuctionReducer from "./stop_auction_reducer";
 import UpdateAuctionItemReducer from "./update_auction_item_reducer";
 import UpdateBuyerListReducer from "./update_buyer_list_reducer";
 import UpdateOrganizationReducer from "./update_organization_reducer";
@@ -281,6 +282,7 @@ const reducersSchema = __reducers(
   __reducerSchema("set_buyer_list_member_banned", SetBuyerListMemberBannedReducer),
   __reducerSchema("set_room_status", SetRoomStatusReducer),
   __reducerSchema("start_auction", StartAuctionReducer),
+  __reducerSchema("stop_auction", StopAuctionReducer),
   __reducerSchema("update_auction_item", UpdateAuctionItemReducer),
   __reducerSchema("update_buyer_list", UpdateBuyerListReducer),
   __reducerSchema("update_organization", UpdateOrganizationReducer),

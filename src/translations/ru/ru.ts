@@ -366,6 +366,7 @@ export const RU: ITranslation = {
       LotTimerSuffix: "с на лот",
       MinIncrementSuffix: "мин. шаг",
       StartAction: "Запустить",
+      StopAction: "Остановить",
       CreateAuctionTitle: "Создать аукцион",
       CreateAuctionDesc: "Настройте правила вашей аукционной комнаты.",
       EditAuctionTitle: "Редактировать аукцион",

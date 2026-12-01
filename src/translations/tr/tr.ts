@@ -365,6 +365,7 @@ export const TR: ITranslation = {
       LotTimerSuffix: "sn lot süresi",
       MinIncrementSuffix: "min. artış",
       StartAction: "Başlat",
+      StopAction: "Durdur",
       CreateAuctionTitle: "Açık Artırma Oluştur",
       CreateAuctionDesc: "Oda kurallarınızı belirleyin.",
       EditAuctionTitle: "Açık Artırmayı Düzenle",

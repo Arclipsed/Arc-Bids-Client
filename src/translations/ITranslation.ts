@@ -158,6 +158,7 @@ export interface ITranslation {
       LotTimerSuffix: string;
       MinIncrementSuffix: string;
       StartAction: string;
+      StopAction: string;
       CreateAuctionTitle: string;
       CreateAuctionDesc: string;
       EditAuctionTitle: string;

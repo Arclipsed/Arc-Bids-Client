@@ -365,6 +365,7 @@ export const NL: ITranslation = {
       LotTimerSuffix: "s kaveltimer",
       MinIncrementSuffix: "min. stap",
       StartAction: "Starten",
+      StopAction: "Stoppen",
       CreateAuctionTitle: "Veiling Aanmaken",
       CreateAuctionDesc: "Stel de regels van je veilingruimte in.",
       EditAuctionTitle: "Veiling Bewerken",

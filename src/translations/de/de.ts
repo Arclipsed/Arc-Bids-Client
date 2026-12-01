@@ -364,6 +364,7 @@ export const DE: ITranslation = {
       LotTimerSuffix: "s Positions-Timer",
       MinIncrementSuffix: "Mindestschritt",
       StartAction: "Starten",
+      StopAction: "Stoppen",
       CreateAuctionTitle: "Auktion erstellen",
       CreateAuctionDesc: "Regeln festlegen und erste Großhandelsposition hinzufügen.",
       EditAuctionTitle: "Auktion bearbeiten",

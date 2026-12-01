@@ -365,6 +365,7 @@ export const EN: ITranslation = {
       LotTimerSuffix: "s lot timer",
       MinIncrementSuffix: "min increment",
       StartAction: "Start",
+      StopAction: "Stop",
       CreateAuctionTitle: "Create Auction",
       CreateAuctionDesc: "Configure your room rules and add the first wholesale lot.",
       EditAuctionTitle: "Edit Auction",

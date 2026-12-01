@@ -365,6 +365,7 @@ export const ES: ITranslation = {
       LotTimerSuffix: "s por lote",
       MinIncrementSuffix: "incremento mín.",
       StartAction: "Iniciar",
+      StopAction: "Detener",
       CreateAuctionTitle: "Crear Subasta",
       CreateAuctionDesc: "Configura las reglas de tu sala de subasta.",
       EditAuctionTitle: "Editar Subasta",

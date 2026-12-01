@@ -477,6 +477,37 @@ export function buildOpenApiSpec(serverUrl = "https://arcbids.com") {
           },
         },
       },
+      "/api/v1/auctions/{auctionId}/stop": {
+        parameters: [
+          {
+            name: "auctionId",
+            in: "path",
+            required: true,
+            description: "Auction ID",
+            schema: { type: "string" },
+          },
+        ],
+        post: {
+          tags: ["Auctions"],
+          summary: "Stop Auction",
+          description:
+            "Stops a currently Live auction immediately (cancels the active lot timer, marks the active lot as Sold or Unsold based on bids, marks remaining queued lots as Unsold, and transitions the auction to Ended).",
+          operationId: "stopAuction",
+          responses: {
+            "200": {
+              description: "Auction has been stopped and is now ended",
+              content: {
+                "application/json": {
+                  schema: { $ref: "#/components/schemas/Auction" },
+                },
+              },
+            },
+            "400": { $ref: "#/components/responses/BadRequest" },
+            "401": { $ref: "#/components/responses/Unauthorized" },
+            "404": { $ref: "#/components/responses/NotFound" },
+          },
+        },
+      },
       "/api/v1/auctions/{auctionId}/items": {
         parameters: [
           {
